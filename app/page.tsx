@@ -769,6 +769,27 @@ export default function Home() {
             Site Web
           </span>
         </p>
+
+        <p className="text-xs uppercase tracking-wide sm:text-sm sm:tracking-wider md:text-base">
+          <span className="font-medium text-white">
+            <a
+              href="https://natursaine.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-[#EFBF04]"
+            >
+              Nature Saine
+            </a>
+          </span>
+
+          <span className="mx-2 opacity-20 sm:mx-3">
+            //
+          </span>
+
+          <span className="text-zinc-400">
+            Site Web
+          </span>
+        </p>
       </div>
     </div>
 
