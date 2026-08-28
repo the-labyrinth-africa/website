@@ -840,7 +840,9 @@ export default function Home() {
                   hover:opacity-100
                 "
               >
-                contact@thelabyrinth.africa
+                <a href="mailto:contact@thelabyrinth.africa">
+                  contact@thelabyrinth.africa
+                </a>
               </span>
             </p>
 
@@ -854,7 +856,9 @@ export default function Home() {
                 text-black
               "
             >
-              +225 01 01 01 4650
+              <a href="tel:+2250101014650">
+                +225 01 01 01 4650
+              </a>
             </span>
 
             <p className="px-2 text-center">
