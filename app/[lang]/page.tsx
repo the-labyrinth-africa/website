@@ -1,8 +1,19 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, use } from "react";
+import { fr } from "./dictionaries/fr";
+import { en } from "./dictionaries/en";
+import LanguageSwitcher from "./LanguageSwitcher";
 
-export default function Home() {
+type Locale = "fr" | "en";
+
+const dictionaries = { fr, en } as const;
+
+export default function Home({ params }: PageProps<"/[lang]">) {
+  const { lang } = use(params);
+  const locale: Locale = lang === "en" ? "en" : "fr";
+  const dict = dictionaries[locale];
+
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -256,18 +267,14 @@ export default function Home() {
       y: window.innerHeight / 2,
     };
 
-    const getCanvas = (): HTMLCanvasElement => {
-      const currentCanvas = canvasRef.current;
-
-      if (!currentCanvas) {
-        throw new Error("Canvas est null");
-      }
-
-      return currentCanvas;
+    const getCanvas = (): HTMLCanvasElement | null => {
+      return canvasRef.current;
     };
 
     function resizeCanvas() {
       const currentCanvas = getCanvas();
+
+      if (!currentCanvas) return;
 
       const width =
         currentCanvas.clientWidth ||
@@ -311,6 +318,8 @@ export default function Home() {
     ) {
       const currentCanvas = getCanvas();
 
+      if (!currentCanvas) return;
+
       const rect =
         currentCanvas.getBoundingClientRect();
 
@@ -343,6 +352,10 @@ export default function Home() {
 
     function render(time: number) {
       const currentCanvas = getCanvas();
+
+      if (!currentCanvas) {
+        return;
+      }
 
       resizeCanvas();
 
@@ -428,6 +441,8 @@ export default function Home() {
         text-white
       "
     >
+
+      <LanguageSwitcher current={locale} />
 
       {/* =========================================
           BACKGROUND SHADER
@@ -518,7 +533,7 @@ export default function Home() {
                 text-black
               "
             >
-              Ingénierie numérique, Conseil stratégique & IA appliquée.
+              {dict.tagline}
             </span>
           </p>
 
@@ -585,37 +600,28 @@ export default function Home() {
           md:tracking-[0.4em]
         "
       >
-        NOS PRODUITS
+        {dict.productsTitle}
       </div>
 
       <div className="space-y-3 sm:space-y-4">
-        <p className="text-xs uppercase tracking-wide sm:text-sm sm:tracking-wider md:text-base">
-          <span className="font-medium text-white">
-            Valorix
-          </span>
+        {dict.products.map((product) => (
+          <p
+            key={product.name}
+            className="text-xs uppercase tracking-wide sm:text-sm sm:tracking-wider md:text-base"
+          >
+            <span className="font-medium text-white">
+              {product.name}
+            </span>
 
-          <span className="mx-2 opacity-20 sm:mx-3">
-            //
-          </span>
+            <span className="mx-2 opacity-20 sm:mx-3">
+              //
+            </span>
 
-          <span className="text-zinc-400">
-            Web
-          </span>
-        </p>
-
-        <p className="text-xs uppercase tracking-wide sm:text-sm sm:tracking-wider md:text-base">
-          <span className="font-medium text-white">
-            Yua
-          </span>
-
-          <span className="mx-2 opacity-20 sm:mx-3">
-            //
-          </span>
-
-          <span className="text-zinc-400">
-            Mobile
-          </span>
-        </p>
+            <span className="text-zinc-400">
+              {product.type}
+            </span>
+          </p>
+        ))}
       </div>
     </div>
 
@@ -647,51 +653,28 @@ export default function Home() {
           md:tracking-[0.4em]
         "
       >
-        <u>L'ÉQUIPE CORE</u>
+        <u>{dict.teamTitle}</u>
       </div>
 
       <div className="space-y-3 sm:space-y-4">
-        <p className="text-xs uppercase tracking-wide sm:text-sm sm:tracking-wider md:text-base">
-          <span className="font-medium text-white">
-            Jonathan ZELI
-          </span>
+        {dict.team.map((member) => (
+          <p
+            key={member.name}
+            className="text-xs uppercase tracking-wide sm:text-sm sm:tracking-wider md:text-base"
+          >
+            <span className="font-medium text-white">
+              {member.name}
+            </span>
 
-          <span className="mx-2 opacity-20 sm:mx-3">
-            //
-          </span>
+            <span className="mx-2 opacity-20 sm:mx-3">
+              //
+            </span>
 
-          <span className="text-zinc-400">
-            Commercial
-          </span>
-        </p>
-
-        <p className="text-xs uppercase tracking-wide sm:text-sm sm:tracking-wider md:text-base">
-          <span className="font-medium text-white">
-            Sylvère KOBA
-          </span>
-
-          <span className="mx-2 opacity-20 sm:mx-3">
-            //
-          </span>
-
-          <span className="text-zinc-400">
-            Ingénieur Réseau
-          </span>
-        </p>
-
-        <p className="text-xs uppercase tracking-wide sm:text-sm sm:tracking-wider md:text-base">
-          <span className="font-medium text-white">
-            Modeste KOUASSI
-          </span>
-
-          <span className="mx-2 opacity-20 sm:mx-3">
-            //
-          </span>
-
-          <span className="text-zinc-400">
-            Architecte - Programmeur
-          </span>
-        </p>
+            <span className="text-zinc-400">
+              {member.role}
+            </span>
+          </p>
+        ))}
       </div>
     </div>
 
@@ -724,72 +707,35 @@ export default function Home() {
           md:tracking-[0.4em]
         "
       >
-        NOS RÉALISATIONS
+        {dict.worksTitle}
       </div>
 
       <div className="space-y-3 sm:space-y-4">
-        <p className="text-xs uppercase tracking-wide sm:text-sm sm:tracking-wider md:text-base">
-          <span className="font-medium text-white">
-            <a
-              href="https://www.sparklinegroupe.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="transition-colors hover:text-[#EFBF04]"
-            >
-              Sparkline Groupe
-            </a>
-          </span>
+        {dict.works.map((work) => (
+          <p
+            key={work.name}
+            className="text-xs uppercase tracking-wide sm:text-sm sm:tracking-wider md:text-base"
+          >
+            <span className="font-medium text-white">
+              <a
+                href={work.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition-colors hover:text-[#EFBF04]"
+              >
+                {work.name}
+              </a>
+            </span>
 
-          <span className="mx-2 opacity-20 sm:mx-3">
-            //
-          </span>
+            <span className="mx-2 opacity-20 sm:mx-3">
+              //
+            </span>
 
-          <span className="text-zinc-400">
-            Site Web
-          </span>
-        </p>
-
-        <p className="text-xs uppercase tracking-wide sm:text-sm sm:tracking-wider md:text-base">
-          <span className="font-medium text-white">
-            <a
-              href="https://voixdefemme.org/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="transition-colors hover:text-[#EFBF04]"
-            >
-              Voix de Femme
-            </a>
-          </span>
-
-          <span className="mx-2 opacity-20 sm:mx-3">
-            //
-          </span>
-
-          <span className="text-zinc-400">
-            Site Web
-          </span>
-        </p>
-
-        <p className="text-xs uppercase tracking-wide sm:text-sm sm:tracking-wider md:text-base">
-          <span className="font-medium text-white">
-            <a
-              href="https://natursaine.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="transition-colors hover:text-[#EFBF04]"
-            >
-              Nature Saine
-            </a>
-          </span>
-
-          <span className="mx-2 opacity-20 sm:mx-3">
-            //
-          </span>
-
-          <span className="text-zinc-400">
-            Site Web
-          </span>
-        </p>
+            <span className="text-zinc-400">
+              {work.type}
+            </span>
+          </p>
+        ))}
       </div>
     </div>
 
@@ -840,8 +786,8 @@ export default function Home() {
                   hover:opacity-100
                 "
               >
-                <a href="mailto:contact@thelabyrinth.africa">
-                  contact@thelabyrinth.africa
+                <a href={`mailto:${dict.email}`}>
+                  {dict.email}
                 </a>
               </span>
             </p>
@@ -857,12 +803,12 @@ export default function Home() {
               "
             >
               <a href="tel:+2250101014650">
-                +225 01 01 01 4650
+                {dict.phone}
               </a>
             </span>
 
             <p className="px-2 text-center">
-              Côte d'Ivoire, Abidjan - 2 Plateaux Vallon
+              {dict.address}
             </p>
 
           </div>
@@ -881,7 +827,7 @@ export default function Home() {
               md:tracking-[0.3em]
             "
           >
-            @2026 Powered by{" "}
+            @2026 {dict.poweredBy}{" "}
             <strong>The Labyrinth</strong>
           </div>
 
