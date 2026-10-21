@@ -9,7 +9,7 @@ export const fr = {
   team: [
     { name: "Jonathan ZELI", role: "Commercial" },
     { name: "Sylvère KOBA", role: "Ingénieur Réseau" },
-    { name: "Modeste KOUASSI", role: "Architecte - Programmeur" },
+    { name: "Modeste KOUASSI", role: "Développeur d’Apps Web & Mobiles (Android, iOS)" },
   ],
   worksTitle: "NOS RÉALISATIONS",
   works: [

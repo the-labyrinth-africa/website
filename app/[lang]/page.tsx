@@ -1,861 +1,302 @@
-"use client";
-
-import { useEffect, useRef, use } from "react";
 import Image from "next/image";
-import { fr } from "./dictionaries/fr";
-import { en } from "./dictionaries/en";
+import Link from "next/link";
 import LanguageSwitcher from "./LanguageSwitcher";
-
-type Locale = "fr" | "en";
+import SiteFooter from "./_components/SiteFooter";
+import { en } from "./dictionaries/en";
+import { fr } from "./dictionaries/fr";
+import type { Locale } from "./dictionaries";
 
 const dictionaries = { fr, en } as const;
 
-export default function Home({ params }: PageProps<"/[lang]">) {
-  const { lang } = use(params);
-  const locale: Locale = lang === "en" ? "en" : "fr";
+export default async function Home({ params }: PageProps<"/[lang]">) {
+  const { lang: routeLang } = await params;
+  const locale: Locale = routeLang === "en" ? "en" : "fr";
   const dict = dictionaries[locale];
-
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-
-    if (!canvas) return;
-
-    const gl =
-      (canvas.getContext("webgl") ||
-        canvas.getContext("experimental-webgl")) as WebGLRenderingContext | null;
-
-    if (!gl) {
-      console.error("WebGL n'est pas supporté par ce navigateur.");
-      return;
-    }
-
-    const vertexShaderSource = `
-      attribute vec2 a_position;
-
-      varying vec2 v_texCoord;
-
-      void main() {
-        v_texCoord = a_position * 0.5 + 0.5;
-        gl_Position = vec4(a_position, 0.0, 1.0);
+  const copy = locale === "fr"
+    ? {
+        studio: "Studio numérique indépendant · Abidjan",
+        navServices: "Services",
+        navWork: "Réalisations",
+        navContact: "Contact",
+        role: "Développeur d’Apps Web & Mobiles (Android, iOS)",
+        heroTitle: <>Nous dessinons<br />le <span className="text-[#EFBF04]">prochain possible.</span></>,
+        heroText: "Nous transformons les défis métier en produits numériques clairs, intelligents et conçus pour durer.",
+        exploreServices: "Découvrir nos services",
+        exploreWork: "Voir nos réalisations",
+        visualLabel: "Le labyrinthe, jamais une impasse.",
+        visualSub: "Relier les idées. Faire émerger des solutions.",
+        signal: "Signal",
+        insight: "Intelligence",
+        impact: "Impact",
+        capabilities: ["Ingénierie logicielle", "Solutions pilotées par les données", "Conseil & automatisation"],
+        sectionIndex: "01 / CE QUE NOUS FAISONS",
+        servicesTitle: <>Du sens dans<br />chaque <span className="text-[#EFBF04]">système.</span></>,
+        servicesIntro: "De la première idée à l’outil en production, nous rapprochons la technologie des vrais besoins.",
+        engineering: "Ingénierie logicielle",
+        engineeringText: "Applications Web, mobiles et desktop, API et logiciels métier conçus autour de vos usages.",
+        data: "Applications data-driven",
+        dataText: "Des données transformées en décisions : tableaux de bord, statistiques en temps réel, prédictions et recommandations.",
+        strategy: "Stratégie & automatisation",
+        strategyText: "Conseil numérique, intégration d’outils et automatisation des processus pour libérer du temps et de la valeur.",
+        more: "Explorer l’offre",
+        sectionProjects: "02 / QUELQUES PROJETS",
+        projectsTitle: "Des idées en mouvement.",
+        allProjects: "Parcourir les réalisations",
+        productsTitle: "Nos produits",
+        teamTitle: "Une équipe qui pense et construit.",
+        contactEyebrow: "ET SI ON COMMENÇAIT PAR UNE CONVERSATION ?",
+        contactTitle: <>Votre prochain projet<br /><span className="text-[#EFBF04]">commence ici.</span></>,
+        contactText: "Parlons de vos objectifs, de vos données et de ce que la technologie peut rendre possible.",
+        emailUs: "Écrire un e-mail",
+        whatsappUs: "Nous écrire sur WhatsApp",
       }
-    `;
-
-    const fragmentShaderSource = `
-      precision highp float;
-
-      uniform float u_time;
-      uniform vec2 u_resolution;
-      uniform vec2 u_mouse;
-
-      varying vec2 v_texCoord;
-
-      float random(vec2 st) {
-        return fract(
-          sin(dot(st.xy, vec2(12.9898, 78.233))) *
-          43758.5453123
-        );
-      }
-
-      float char(vec2 st, float n) {
-        st = st * 2.0 - 1.0;
-        st *= 1.2;
-
-        if (n < 0.5) {
-          float r = length(st);
-
-          return smoothstep(0.7, 0.65, r) *
-                 smoothstep(0.45, 0.5, r);
-        } else {
-          return step(-0.15, st.x) *
-                 step(st.x, 0.15) *
-                 step(-0.8, st.y) *
-                 step(st.y, 0.8);
-        }
-      }
-
-      void main() {
-        vec2 st = v_texCoord;
-
-        float rows = 35.0;
-
-        float aspect =
-          u_resolution.x / u_resolution.y;
-
-        vec2 grid =
-          vec2(rows * aspect, rows);
-
-        vec2 ipos =
-          floor(st * grid);
-
-        vec2 fpos =
-          fract(st * grid);
-
-        float colRand =
-          random(vec2(ipos.x, 0.0));
-
-        float speed =
-          0.4 + colRand * 0.8;
-
-        float t =
-          u_time * speed;
-
-        float yOffset =
-          random(vec2(ipos.x, 456.789)) * 20.0;
-
-        float rowIdx =
-          floor(
-            ipos.y +
-            t * 12.0 +
-            yOffset
-          );
-
-        float b =
-          step(
-            0.5,
-            random(vec2(ipos.x, rowIdx))
-          );
-
-        float c =
-          char(fpos, b);
-
-        float trail =
-          fract(
-            ipos.y / grid.y +
-            t * 0.15 +
-            yOffset * 0.1
-          );
-
-        trail =
-          pow(trail, 3.0);
-
-        float dim =
-          0.08 +
-          0.25 *
-          random(vec2(ipos.x, rowIdx));
-
-        vec3 color =
-          vec3(0.4, 0.45, 0.4) *
-          c *
-          (trail + dim);
-
-        float mDist =
-          length(
-            (u_mouse / u_resolution) - st
-          );
-
-        color +=
-          vec3(0.15) *
-          c *
-          (
-            1.0 -
-            smoothstep(0.0, 0.35, mDist)
-          );
-
-        gl_FragColor =
-          vec4(color, 1.0);
-      }
-    `;
-
-    function createShader(
-      type: number,
-      source: string
-    ) {
-      const shader = gl?.createShader(type);
-
-      if (!shader) {
-        throw new Error("Impossible de créer le shader.");
-      }
-
-      gl?.shaderSource(shader, source);
-      gl?.compileShader(shader);
-
-      if (!gl?.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-        console.error(gl?.getShaderInfoLog(shader));
-
-        gl?.deleteShader(shader);
-
-        return null;
-      }
-
-      return shader;
-    }
-
-    const vertexShader = createShader(
-      gl.VERTEX_SHADER,
-      vertexShaderSource
-    );
-
-    const fragmentShader = createShader(
-      gl.FRAGMENT_SHADER,
-      fragmentShaderSource
-    );
-
-    if (!vertexShader || !fragmentShader) {
-      return;
-    }
-
-    const program = gl.createProgram();
-
-    if (!program) {
-      return;
-    }
-
-    gl.attachShader(program, vertexShader);
-    gl.attachShader(program, fragmentShader);
-    gl.linkProgram(program);
-
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      console.error(gl.getProgramInfoLog(program));
-      return;
-    }
-
-    gl.useProgram(program);
-
-    const buffer = gl.createBuffer();
-
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-
-    gl.bufferData(
-      gl.ARRAY_BUFFER,
-      new Float32Array([
-        -1, -1,
-        1, -1,
-        -1, 1,
-        1, 1,
-      ]),
-      gl.STATIC_DRAW
-    );
-
-    const positionLocation =
-      gl.getAttribLocation(
-        program,
-        "a_position"
-      );
-
-    gl.enableVertexAttribArray(positionLocation);
-
-    gl.vertexAttribPointer(
-      positionLocation,
-      2,
-      gl.FLOAT,
-      false,
-      0,
-      0
-    );
-
-    const timeLocation =
-      gl.getUniformLocation(
-        program,
-        "u_time"
-      );
-
-    const resolutionLocation =
-      gl.getUniformLocation(
-        program,
-        "u_resolution"
-      );
-
-    const mouseLocation =
-      gl.getUniformLocation(
-        program,
-        "u_mouse"
-      );
-
-    const mouse = {
-      x: window.innerWidth / 2,
-      y: window.innerHeight / 2,
-    };
-
-    const getCanvas = (): HTMLCanvasElement | null => {
-      return canvasRef.current;
-    };
-
-    function resizeCanvas() {
-      const currentCanvas = getCanvas();
-
-      if (!currentCanvas) return;
-
-      const width =
-        currentCanvas.clientWidth ||
-        window.innerWidth;
-
-      const height =
-        currentCanvas.clientHeight ||
-        window.innerHeight;
-
-      const dpr = Math.min(
-        window.devicePixelRatio || 1,
-        2
-      );
-
-      const displayWidth =
-        Math.floor(width * dpr);
-
-      const displayHeight =
-        Math.floor(height * dpr);
-
-      if (
-        currentCanvas.width !== displayWidth ||
-        currentCanvas.height !== displayHeight
-      ) {
-        currentCanvas.width = displayWidth;
-        currentCanvas.height = displayHeight;
-      }
-    }
-
-    resizeCanvas();
-
-    const resizeObserver =
-      new ResizeObserver(() => {
-        resizeCanvas();
-      });
-
-    resizeObserver.observe(canvas);
-
-    function handleMouseMove(
-      event: MouseEvent
-    ) {
-      const currentCanvas = getCanvas();
-
-      if (!currentCanvas) return;
-
-      const rect =
-        currentCanvas.getBoundingClientRect();
-
-      if (!rect.width || !rect.height) {
-        return;
-      }
-
-      const nx =
-        (event.clientX - rect.left) /
-        rect.width;
-
-      const ny =
-        1 -
-        (event.clientY - rect.top) /
-        rect.height;
-
-      mouse.x =
-        nx * currentCanvas.width;
-
-      mouse.y =
-        ny * currentCanvas.height;
-    }
-
-    window.addEventListener(
-      "mousemove",
-      handleMouseMove
-    );
-
-    let animationFrame = 0;
-
-    function render(time: number) {
-      const currentCanvas = getCanvas();
-
-      if (!currentCanvas) {
-        return;
-      }
-
-      resizeCanvas();
-
-      gl?.viewport(
-        0,
-        0,
-        currentCanvas.width,
-        currentCanvas.height
-      );
-
-      if (timeLocation !== null) {
-        gl?.uniform1f(
-          timeLocation,
-          time * 0.001
-        );
-      }
-
-      if (resolutionLocation !== null) {
-        gl?.uniform2f(
-          resolutionLocation,
-          currentCanvas.width,
-          currentCanvas.height
-        );
-      }
-
-      if (mouseLocation !== null) {
-        gl?.uniform2f(
-          mouseLocation,
-          mouse.x,
-          mouse.y
-        );
-      }
-
-      gl?.drawArrays(
-        gl?.TRIANGLE_STRIP,
-        0,
-        4
-      );
-
-      animationFrame =
-        requestAnimationFrame(render);
-    }
-
-    animationFrame =
-      requestAnimationFrame(render);
-
-    return () => {
-      cancelAnimationFrame(animationFrame);
-
-      resizeObserver.disconnect();
-
-      window.removeEventListener(
-        "mousemove",
-        handleMouseMove
-      );
-
-      if (program) {
-        gl.deleteProgram(program);
-      }
-
-      if (vertexShader) {
-        gl.deleteShader(vertexShader);
-      }
-
-      if (fragmentShader) {
-        gl.deleteShader(fragmentShader);
-      }
-
-      if (buffer) {
-        gl.deleteBuffer(buffer);
-      }
-    };
-  }, []);
+    : {
+        studio: "Independent digital studio · Abidjan",
+        navServices: "Services",
+        navWork: "Our work",
+        navContact: "Contact",
+        role: "Web & Mobile App Developer (Android, iOS)",
+        heroTitle: <>We design<br />what comes <span className="text-[#EFBF04]">next.</span></>,
+        heroText: "We turn business challenges into clear, intelligent digital products built to last.",
+        exploreServices: "Explore our services",
+        exploreWork: "View selected work",
+        visualLabel: "The labyrinth, never a dead end.",
+        visualSub: "Connect ideas. Bring solutions to light.",
+        signal: "Signal",
+        insight: "Intelligence",
+        impact: "Impact",
+        capabilities: ["Software engineering", "Data-driven solutions", "Consulting & automation"],
+        sectionIndex: "01 / WHAT WE DO",
+        servicesTitle: <>Meaning in<br />every <span className="text-[#EFBF04]">system.</span></>,
+        servicesIntro: "From the first idea to a tool in production, we bring technology closer to real needs.",
+        engineering: "Software engineering",
+        engineeringText: "Web, mobile and desktop applications, APIs and business software shaped around how you work.",
+        data: "Data-driven applications",
+        dataText: "Turn data into decisions with dashboards, real-time statistics, predictions and recommendations.",
+        strategy: "Strategy & automation",
+        strategyText: "Digital consulting, connected tools and automated workflows that unlock time and value.",
+        more: "Explore our services",
+        sectionProjects: "02 / A FEW PROJECTS",
+        projectsTitle: "Ideas in motion.",
+        allProjects: "Explore all projects",
+        productsTitle: "Our products",
+        teamTitle: "A team that thinks and builds.",
+        contactEyebrow: "WHAT IF WE STARTED WITH A CONVERSATION?",
+        contactTitle: <>Your next project<br /><span className="text-[#EFBF04]">starts here.</span></>,
+        contactText: "Tell us about your goals, your data and what technology could make possible.",
+        emailUs: "Send us an email",
+        whatsappUs: "Message us on WhatsApp",
+      };
+
+  const services = [
+    { number: "01", title: copy.engineering, text: copy.engineeringText, mark: "{}" },
+    { number: "02", title: copy.data, text: copy.dataText, mark: "↗" },
+    { number: "03", title: copy.strategy, text: copy.strategyText, mark: "⌘" },
+  ];
 
   return (
-    <main
-      className="
-        relative
-        min-h-screen
-        w-full
-        overflow-x-hidden
-        bg-black
-        text-white
-      "
-    >
+    <div className="min-h-screen overflow-hidden bg-[#050505] text-white">
+      <main>
+        <section className="relative isolate min-h-[88svh] overflow-hidden border-b border-white/10">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_72%_44%,rgba(255,255,255,0.1),transparent_36%),radial-gradient(ellipse_at_12%_20%,rgba(255,255,255,0.05),transparent_30%)]" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 opacity-[0.08] [background-image:linear-gradient(rgba(255,255,255,0.35)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.35)_1px,transparent_1px)] [background-size:76px_76px] [mask-image:linear-gradient(to_bottom,black,transparent_88%)]" />
 
-      <LanguageSwitcher current={locale} />
-
-      {/* =========================================
-          BACKGROUND SHADER
-      ========================================= */}
-      <div
-        className="
-          fixed
-          inset-0
-          z-0
-          h-full
-          w-full
-        "
-      >
-        <canvas
-          ref={canvasRef}
-          className="block h-full w-full"
-        />
-      </div>
-
-
-      {/* =========================================
-          MAIN CONTENT
-      ========================================= */}
-      <div
-        className="
-          relative
-          z-10
-          flex
-          min-h-screen
-          w-full
-          flex-col
-          justify-between
-          px-4
-          py-5
-          sm:px-6
-          sm:py-6
-          md:p-12
-        "
-      >
-
-        {/* =========================================
-            TOP
-        ========================================= */}
-        <div
-          className="
-            flex
-            w-full
-            flex-col
-            items-center
-            justify-center
-            gap-2
-            sm:gap-3
-          "
-        >
-
-          <Image
-            src="/logo-blanc.svg"
-            alt="The Labyrinth"
-            width={128}
-            height={128}
-            priority
-            className="
-              h-20
-              w-20
-              object-contain
-              opacity-90
-              transition-opacity
-              hover:opacity-100
-              sm:h-24
-              sm:w-24
-              md:h-32
-              md:w-32
-            "
-          />
-
-          <p
-            className="
-              px-2
-              text-center
-              text-[10px]
-              sm:text-xs
-              md:text-sm
-            "
-          >
-            <span
-              className="
-                inline-block
-                bg-white/90
-                px-1
-                py-1
-                text-black
-              "
-            >
-              {dict.tagline}
-            </span>
-          </p>
-
-          <nav
-            aria-label={locale === "fr" ? "Découvrir The Labyrinth" : "Explore The Labyrinth"}
-            className="mt-4 flex flex-wrap justify-center gap-3 text-[9px] uppercase tracking-[0.14em] sm:gap-5 sm:text-[10px]"
-          >
-            <a
-              href={`/${locale}/services`}
-              className="border border-white/20 bg-black/50 px-3 py-2 text-white/80 transition hover:border-[#EFBF04] hover:text-[#EFBF04]"
-            >
-              {locale === "fr" ? "Catalogue des services" : "Service catalogue"} ↗
-            </a>
-            <a
-              href={`/${locale}/realisations`}
-              className="border border-white/20 bg-black/50 px-3 py-2 text-white/80 transition hover:border-[#EFBF04] hover:text-[#EFBF04]"
-            >
-              {locale === "fr" ? "Tous nos projets" : "All projects"} ↗
-            </a>
-          </nav>
-
-        </div>
-
-
-        {/* =========================================
-    CENTER
-========================================= */}
-<div
-  className="
-    flex
-    flex-1
-    items-center
-    justify-center
-    px-2
-    py-10
-    sm:px-4
-    sm:py-12
-    md:py-0
-  "
->
-  <div
-    className="
-      mx-auto
-      grid
-      w-full
-      max-w-7xl
-      grid-cols-1
-      gap-10
-      text-center
-      [text-shadow:0_2px_10px_rgba(0,0,0,0.8),0_0_20px_rgba(0,0,0,1)]
-      sm:gap-12
-      md:grid-cols-3
-      md:gap-8
-    "
-  >
-
-    {/* =====================================
-        NOS PRODUITS
-    ===================================== */}
-    <div
-      className="
-        flex
-        w-full
-        flex-col
-        items-center
-        text-center
-        md:items-start
-        md:text-left
-      "
-    >
-      <div
-        className="
-          mb-5
-          text-[10px]
-          uppercase
-          tracking-[0.35em]
-          text-[#EFBF04]
-          opacity-90
-          sm:mb-6
-          sm:text-xs
-          md:mb-8
-          md:tracking-[0.4em]
-        "
-      >
-        {dict.productsTitle}
-      </div>
-
-      <div className="space-y-3 sm:space-y-4">
-        {dict.products.map((product) => (
-          <p
-            key={product.name}
-            className="text-xs uppercase tracking-wide sm:text-sm sm:tracking-wider md:text-base"
-          >
-            <span className="font-medium text-white">
-              {product.name}
-            </span>
-
-            <span className="mx-2 opacity-20 sm:mx-3">
-              {"//"}
-            </span>
-
-            <span className="text-zinc-400">
-              {product.type}
-            </span>
-          </p>
-        ))}
-      </div>
-    </div>
-
-
-    {/* =====================================
-        EQUIPE CORE
-    ===================================== */}
-    <div
-      className="
-        flex
-        w-full
-        flex-col
-        items-center
-        justify-center
-        text-center
-      "
-    >
-      <div
-        className="
-          mb-5
-          text-[10px]
-          uppercase
-          tracking-[0.35em]
-          text-white
-          opacity-90
-          sm:mb-6
-          sm:text-xs
-          md:mb-8
-          md:tracking-[0.4em]
-        "
-      >
-        <u>{dict.teamTitle}</u>
-      </div>
-
-      <div className="space-y-3 sm:space-y-4">
-        {dict.team.map((member) => (
-          <p
-            key={member.name}
-            className="text-xs uppercase tracking-wide sm:text-sm sm:tracking-wider md:text-base"
-          >
-            <span className="font-medium text-white">
-              {member.name}
-            </span>
-
-            <span className="mx-2 opacity-20 sm:mx-3">
-              {"//"}
-            </span>
-
-            <span className="text-zinc-400">
-              {member.role}
-            </span>
-          </p>
-        ))}
-      </div>
-    </div>
-
-
-    {/* =====================================
-        NOS RÉALISATIONS
-    ===================================== */}
-    <div
-      className="
-        flex
-        w-full
-        flex-col
-        items-center
-        text-center
-        md:items-end
-        md:text-right
-      "
-    >
-      <div
-        className="
-          mb-5
-          text-[10px]
-          uppercase
-          tracking-[0.35em]
-          text-[#EFBF04]
-          opacity-90
-          sm:mb-6
-          sm:text-xs
-          md:mb-8
-          md:tracking-[0.4em]
-        "
-      >
-        {dict.worksTitle}
-      </div>
-
-      <div className="space-y-3 sm:space-y-4">
-        {dict.works.map((work) => (
-          <p
-            key={work.name}
-            className="text-xs uppercase tracking-wide sm:text-sm sm:tracking-wider md:text-base"
-          >
-            <span className="font-medium text-white">
-              <a
-                href={work.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="transition-colors hover:text-[#EFBF04]"
-              >
-                {work.name}
+          <header className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-4 px-5 py-5 sm:px-8 sm:py-7 lg:px-12">
+            <Link href={`/${locale}`} className="flex items-center justify-center" aria-label="The Labyrinth">
+              <Image src="/logo-blanc.svg" alt="" width={72} height={72} priority className="h-14 w-14 object-contain sm:h-16 sm:w-16" />
+            </Link>
+            <nav aria-label={locale === "fr" ? "Navigation principale" : "Main navigation"} className="order-3 flex w-full items-stretch justify-center border-y border-white/10 py-1 md:order-none md:w-auto md:border md:border-white/15 md:bg-white/[0.025] md:p-1">
+              <Link href={`/${locale}/services`} className="group flex items-center gap-1.5 border-r border-white/10 px-2 py-2 transition-colors hover:bg-[#EFBF04] hover:text-black sm:gap-2.5 sm:px-4 md:px-3 lg:px-4">
+                <span className="font-mono text-[8px] tracking-wider text-[#EFBF04] transition-colors group-hover:text-black">01</span>
+                <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-zinc-200 transition-colors group-hover:text-black sm:text-[10px]">{copy.navServices}</span>
+                <span aria-hidden="true" className="hidden text-[10px] text-zinc-500 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-black sm:inline">↗</span>
+              </Link>
+              <Link href={`/${locale}/realisations`} className="group flex items-center gap-1.5 border-r border-white/10 px-2 py-2 transition-colors hover:bg-[#EFBF04] hover:text-black sm:gap-2.5 sm:px-4 md:px-3 lg:px-4">
+                <span className="font-mono text-[8px] tracking-wider text-[#EFBF04] transition-colors group-hover:text-black">02</span>
+                <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-zinc-200 transition-colors group-hover:text-black sm:text-[10px]">{copy.navWork}</span>
+                <span aria-hidden="true" className="hidden text-[10px] text-zinc-500 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-black sm:inline">↗</span>
+              </Link>
+              <a href="#contact" className="group flex items-center gap-1.5 bg-[#EFBF04] px-2 py-2 text-black transition-colors hover:bg-white sm:gap-2.5 sm:px-4 md:px-3 lg:px-4">
+                <span className="font-mono text-[8px] tracking-wider text-black/60">03</span>
+                <span className="font-mono text-[9px] uppercase tracking-[0.14em] sm:text-[10px]">{copy.navContact}</span>
+                <span aria-hidden="true" className="text-[10px] transition-transform group-hover:translate-y-0.5">↓</span>
               </a>
-            </span>
+            </nav>
+            <div className="ml-auto flex items-center gap-4 md:ml-0">
+              <div className="hidden text-right lg:block">
+                <a href={`mailto:${dict.email}`} className="block text-xs text-zinc-300 transition hover:text-white">{dict.email}</a>
+                <a href={`tel:${dict.phone.replaceAll(" ", "")}`} className="mt-1 block text-xs text-zinc-500 transition hover:text-white">{dict.phone}</a>
+              </div>
+              <LanguageSwitcher current={locale} />
+            </div>
+          </header>
 
-            <span className="mx-2 opacity-20 sm:mx-3">
-              {"//"}
-            </span>
-
-            <span className="text-zinc-400">
-              {work.type}
-            </span>
-          </p>
-        ))}
-      </div>
-    </div>
-
-  </div>
-</div>
-
-        {/* =========================================
-            BOTTOM
-        ========================================= */}
-        <div
-          className="
-            mx-auto
-            flex
-            w-full
-            max-w-4xl
-            flex-col
-            items-center
-            text-center
-            [text-shadow:0_2px_10px_rgba(0,0,0,0.8),0_0_20px_rgba(0,0,0,1)]
-          "
-        >
-
-          <div
-            className="
-              mb-6
-              space-y-2
-              text-[9px]
-              uppercase
-              tracking-widest
-              text-zinc-400
-              opacity-90
-              sm:mb-8
-              sm:text-[10px]
-              md:mb-10
-              md:text-xs
-            "
-          >
-
-            <p className="text-center">
-              <span
-                className="
-                  inline-block
-                  bg-white/90
-                  px-1
-                  py-1
-                  text-black
-                  transition-opacity
-                  hover:opacity-100
-                "
-              >
-                <a href={`mailto:${dict.email}`}>
-                  {dict.email}
-                </a>
-              </span>
-            </p>
-
-            <span
-              className="
-                inline-block
-                bg-white/90
-                px-1
-                py-1
-                text-center
-                text-black
-              "
-            >
-              <a href="tel:+2250101014650">
-                {dict.phone}
-              </a>
-            </span>
-
-            <p className="px-2 text-center">
-              {dict.address}
-            </p>
-
+          <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-center gap-x-6 gap-y-2 border-y border-white/10 px-5 py-3 font-mono text-[10px] tracking-wide text-zinc-300 sm:px-8 lg:hidden">
+            <a href={`mailto:${dict.email}`} className="transition hover:text-white">{dict.email}</a>
+            <span aria-hidden="true" className="text-zinc-600">·</span>
+            <a href={`tel:${dict.phone.replaceAll(" ", "")}`} className="transition hover:text-white">{dict.phone}</a>
           </div>
 
+          <div className="mx-auto grid w-full max-w-7xl items-center gap-12 px-5 pb-16 pt-8 sm:px-8 sm:pb-20 lg:min-h-[70svh] lg:grid-cols-[1.08fr_0.92fr] lg:gap-8 lg:px-12 lg:pt-2">
+            <div className="relative z-10 max-w-3xl">
+              <p className="mb-7 flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.24em] text-zinc-300 sm:text-xs">
+                <span className="h-px w-9 bg-zinc-400" />
+                {copy.studio}
+              </p>
+              <h1 className="font-mono text-[clamp(3rem,8vw,7.5rem)] font-medium uppercase leading-[0.98] tracking-[-0.09em]">
+                {copy.heroTitle}
+              </h1>
+              <p className="mt-7 max-w-xl text-base leading-8 text-zinc-300 sm:mt-9 sm:text-lg sm:leading-9">
+                {copy.heroText}
+              </p>
+              <p className="mt-5 border-l border-white/50 pl-4 font-mono text-xs uppercase leading-6 tracking-[0.09em] text-white sm:text-sm">{copy.role}</p>
+              <div className="mt-9 flex flex-col gap-3 sm:mt-11 sm:flex-row sm:items-center">
+                <Link href={`/${locale}/services`} className="inline-flex min-h-12 items-center justify-center gap-5 bg-white px-5 font-mono text-[10px] font-semibold uppercase tracking-[0.13em] text-black transition hover:bg-zinc-200">
+                  {copy.exploreServices}<span aria-hidden="true" className="text-base">↗</span>
+                </Link>
+                <Link href={`/${locale}/realisations`} className="inline-flex min-h-12 items-center justify-center border border-white/30 px-5 font-mono text-[10px] uppercase tracking-[0.13em] text-white transition hover:border-white hover:bg-white/10">
+                  {copy.exploreWork}
+                </Link>
+              </div>
+            </div>
 
-          <div
-            className="
-              pb-2
-              text-[8px]
-              uppercase
-              tracking-[0.25em]
-              text-white
-              opacity-80
-              sm:text-[9px]
-              md:text-[10px]
-              md:tracking-[0.3em]
-            "
-          >
-            @2026 {dict.poweredBy}{" "}
-            <strong>The Labyrinth</strong>
+            <div className="relative mx-auto flex aspect-square w-full max-w-[560px] items-center justify-center lg:justify-self-end" role="img" aria-label={copy.visualLabel}>
+              <div aria-hidden="true" className="absolute inset-[7%] rounded-full border border-white/10" />
+              <div aria-hidden="true" className="absolute inset-[18%] rotate-45 border border-[#EFBF04]/30" />
+              <div aria-hidden="true" className="absolute inset-[29%] -rotate-12 border border-white/15" />
+              <div aria-hidden="true" className="absolute left-1/2 top-[5%] h-[90%] w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-white/20 to-transparent" />
+              <div aria-hidden="true" className="absolute left-[5%] top-1/2 h-px w-[90%] -translate-y-1/2 bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+
+              <div className="relative z-10 flex h-[38%] w-[38%] flex-col items-center justify-center border border-[#EFBF04]/45 bg-[#090909]/90 shadow-[0_0_90px_rgba(255,255,255,0.08)]">
+                <Image src="/logo-blanc.svg" alt="The Labyrinth" width={112} height={112} className="h-16 w-16 object-contain sm:h-20 sm:w-20" />
+                <span className="mt-3 max-w-[12rem] px-2 text-center font-mono text-[9px] uppercase leading-4 tracking-[0.12em] text-zinc-300">{copy.visualLabel}</span>
+              </div>
+
+              <div className="absolute left-[4%] top-[22%] border border-white/15 bg-[#090909]/90 px-3 py-2 backdrop-blur sm:px-4 sm:py-3">
+                <span className="block font-mono text-[8px] uppercase tracking-[0.17em] text-zinc-500">01 / {copy.signal}</span>
+                <span className="mt-1 block text-[10px] text-white sm:text-xs">{copy.capabilities[0]}</span>
+              </div>
+              <div className="absolute right-[1%] top-[18%] border border-[#EFBF04]/35 bg-[#090909]/95 px-3 py-2 backdrop-blur sm:px-4 sm:py-3">
+                <span className="block font-mono text-[8px] uppercase tracking-[0.17em] text-[#EFBF04]">02 / {copy.insight}</span>
+                <span className="mt-1 block text-[10px] text-white sm:text-xs">{copy.capabilities[1]}</span>
+              </div>
+              <div className="absolute bottom-[13%] left-[14%] border border-white/15 bg-[#090909]/90 px-3 py-2 backdrop-blur sm:px-4 sm:py-3">
+                <span className="block font-mono text-[8px] uppercase tracking-[0.17em] text-zinc-500">03 / {copy.impact}</span>
+                <span className="mt-1 block text-[10px] text-white sm:text-xs">{copy.capabilities[2]}</span>
+              </div>
+              <span aria-hidden="true" className="absolute right-[20%] top-[17%] h-2 w-2 rounded-full bg-[#EFBF04] shadow-[0_0_18px_5px_rgba(255,255,255,0.45)]" />
+              <span aria-hidden="true" className="absolute bottom-[19%] right-[18%] h-1.5 w-1.5 rounded-full bg-white shadow-[0_0_16px_4px_rgba(255,255,255,0.4)]" />
+            </div>
           </div>
 
-        </div>
+          <div className="mx-auto flex w-full max-w-7xl items-center justify-between border-t border-white/10 px-5 py-4 font-mono text-[8px] uppercase tracking-[0.16em] text-zinc-600 sm:px-8 sm:text-[9px] lg:px-12">
+            <span>Software · Data · Intelligence</span>
+            <span>Abidjan, CI <span className="ml-2 text-[#EFBF04]">●</span></span>
+          </div>
+        </section>
 
-      </div>
-    </main>
+        <section className="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8 sm:py-28 lg:px-12 lg:py-36">
+          <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+            <div>
+              <p className="mb-6 flex items-center gap-3 font-mono text-[9px] uppercase tracking-[0.22em] text-[#EFBF04] sm:text-[10px]">
+                <span className="h-px w-8 bg-[#EFBF04]" />{copy.sectionIndex}
+              </p>
+              <h2 className="font-mono text-4xl uppercase leading-[1.04] tracking-[-0.07em] sm:text-6xl">{copy.servicesTitle}</h2>
+            </div>
+            <div className="lg:pt-12">
+              <p className="max-w-2xl text-base leading-8 text-zinc-400 sm:text-lg sm:leading-9">{copy.servicesIntro}</p>
+              <div className="mt-10 grid gap-px border border-white/10 bg-white/10 md:grid-cols-3">
+                {services.map((service) => (
+                  <article key={service.number} className="group min-h-64 bg-[#080808] p-5 transition-colors hover:bg-[#0d0d0d] sm:p-7">
+                    <div className="flex items-start justify-between">
+                      <span className="font-mono text-[9px] tracking-[0.16em] text-[#EFBF04]">{service.number}</span>
+                      <span aria-hidden="true" className="font-mono text-xl text-white/30 transition group-hover:text-[#EFBF04]">{service.mark}</span>
+                    </div>
+                    <h3 className="mt-12 font-mono text-sm uppercase leading-6 tracking-wide text-white sm:text-base">{service.title}</h3>
+                    <p className="mt-4 text-sm leading-7 text-zinc-500">{service.text}</p>
+                  </article>
+                ))}
+              </div>
+              <Link href={`/${locale}/services`} className="mt-6 inline-flex items-center gap-3 font-mono text-[9px] uppercase tracking-[0.16em] text-zinc-400 transition hover:text-[#EFBF04]">
+                {copy.more}<span aria-hidden="true">↗</span>
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        <section className="border-y border-white/10 bg-[#090909]">
+          <div className="mx-auto grid w-full max-w-7xl gap-14 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-[0.7fr_1.3fr] lg:gap-20 lg:px-12 lg:py-28">
+            <div>
+              <p className="mb-6 flex items-center gap-3 font-mono text-[9px] uppercase tracking-[0.22em] text-[#EFBF04] sm:text-[10px]">
+                <span className="h-px w-8 bg-[#EFBF04]" />{copy.sectionProjects}
+              </p>
+              <h2 className="font-mono text-4xl uppercase leading-[1.04] tracking-[-0.07em] sm:text-5xl">{copy.projectsTitle}</h2>
+              <Link href={`/${locale}/realisations`} className="mt-8 inline-flex min-h-11 items-center gap-4 border border-white/20 px-4 font-mono text-[9px] uppercase tracking-[0.13em] text-white transition hover:border-[#EFBF04] hover:text-[#EFBF04]">
+                {copy.allProjects}<span aria-hidden="true">↗</span>
+              </Link>
+              <div className="mt-14 border-t border-white/10 pt-6">
+                <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-zinc-500">{copy.productsTitle}</p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {dict.products.map((product) => (
+                    <span key={product.name} className="border border-white/10 px-3 py-2 text-xs text-white">
+                      {product.name}<span className="ml-2 text-zinc-600">/ {product.type}</span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div className="divide-y divide-white/10 border-y border-white/10">
+                {dict.works.map((work, index) => (
+                  <a key={work.name} href={work.url} target="_blank" rel="noopener noreferrer" className="group flex items-center justify-between gap-5 py-5 sm:py-6">
+                    <span className="flex min-w-0 items-center gap-4 sm:gap-6">
+                      <span className="font-mono text-[9px] text-zinc-600">0{index + 1}</span>
+                      <span className="truncate text-lg tracking-tight text-white transition group-hover:text-[#EFBF04] sm:text-2xl">{work.name}</span>
+                    </span>
+                    <span className="flex shrink-0 items-center gap-4">
+                      <span className="hidden font-mono text-[8px] uppercase tracking-[0.14em] text-zinc-600 sm:inline">{work.type}</span>
+                      <span aria-hidden="true" className="text-lg text-zinc-500 transition group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-[#EFBF04]">↗</span>
+                    </span>
+                  </a>
+                ))}
+              </div>
+              <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <h3 className="font-mono text-[9px] uppercase tracking-[0.18em] text-zinc-500">{copy.teamTitle}</h3>
+                <div className="flex flex-wrap gap-x-5 gap-y-2">
+                  {dict.team.map((member) => (
+                    <span key={member.name} className="text-xs text-zinc-400">{member.name}</span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="contact" className="relative overflow-hidden">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_100%,rgba(255,255,255,0.08),transparent_55%)]" />
+          <div className="relative mx-auto grid w-full max-w-7xl gap-9 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-[1fr_auto] lg:items-end lg:px-12 lg:py-32">
+            <div>
+              <p className="mb-6 font-mono text-[9px] uppercase tracking-[0.2em] text-[#EFBF04] sm:text-[10px]">{copy.contactEyebrow}</p>
+              <h2 className="font-mono text-4xl uppercase leading-[1.04] tracking-[-0.07em] sm:text-6xl">{copy.contactTitle}</h2>
+              <p className="mt-6 max-w-2xl text-sm leading-7 text-zinc-400 sm:text-base sm:leading-8">{copy.contactText}</p>
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
+              <a href={`mailto:${dict.email}`} className="inline-flex min-h-12 items-center justify-center gap-4 bg-[#EFBF04] px-5 font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-black transition hover:bg-white">
+                {copy.emailUs}<span aria-hidden="true">↗</span>
+              </a>
+              <a href="https://wa.me/2250101014650" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center gap-4 border border-white/25 px-5 font-mono text-[9px] uppercase tracking-[0.12em] text-white transition hover:border-white hover:bg-white/10">
+                {copy.whatsappUs}<span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+          <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 border-t border-white/10 px-5 py-4 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12">
+            <a href={`tel:${dict.phone.replaceAll(" ", "")}`} className="transition hover:text-white">{dict.phone}</a>
+            <a href={`mailto:${dict.email}`} className="transition hover:text-white">{dict.email}</a>
+          </div>
+        </section>
+      </main>
+      <SiteFooter lang={locale} />
+    </div>
   );
 }
