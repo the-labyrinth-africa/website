@@ -1,0 +1,65 @@
+openapi: 3.1.0
+info:
+  title: The Labyrinth Contact Form
+  version: 1.0.0
+  description: Public endpoint used by the website contact form. SMTP delivery is handled server-side.
+paths:
+  /api/contact:
+    post:
+      operationId: submitContactMessage
+      summary: Send a message to The Labyrinth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [name, email, phone, subject, message]
+              properties:
+                name:
+                  type: string
+                  maxLength: 120
+                email:
+                  type: string
+                  format: email
+                  maxLength: 254
+                phone:
+                  type: string
+                  maxLength: 32
+                subject:
+                  type: string
+                  maxLength: 160
+                message:
+                  type: string
+                  maxLength: 4000
+                website:
+                  type: string
+                  description: Hidden honeypot field; leave empty.
+            example:
+              name: Awa Koné
+              email: awa@example.com
+              phone: +225 01 23 45 67 89
+              subject: Création de site internet
+              message: Bonjour, je souhaite échanger sur la création de mon site.
+              website: ""
+      responses:
+        "200":
+          description: Message accepted, or silently discarded as a honeypot submission.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                  ok:
+                    type: boolean
+                    const: true
+        "400":
+          description: Invalid JSON or invalid fields.
+        "413":
+          description: Request body exceeds 12 KB.
+        "502":
+          description: SMTP delivery failed.
+        "503":
+          description: SMTP credentials or settings are not configured.

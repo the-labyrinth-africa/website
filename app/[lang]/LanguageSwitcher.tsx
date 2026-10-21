@@ -1,15 +1,24 @@
 "use client";
 
+import Image from "next/image";
 import { useRouter } from "next/navigation";
-import type { Locale, } from "./dictionaries";
+import { useEffect, useState } from "react";
+import type { Locale } from "./dictionaries";
 import { languages } from "./dictionaries";
 
 export default function LanguageSwitcher({ current }: { current: Locale }) {
   const router = useRouter();
+  const [preference, setPreference] = useState<Locale | null>(null);
+
+  useEffect(() => {
+    if (preference) {
+      document.cookie = `NEXT_LOCALE_PREFERENCE=${preference}; path=/; max-age=31536000; samesite=lax`;
+    }
+  }, [preference]);
 
   const switchTo = (code: Locale) => {
     if (code === current) return;
-    document.cookie = `NEXT_LOCALE=${code}; path=/; max-age=31536000`;
+    setPreference(code);
     router.push(`/${code}`);
     router.refresh();
   };
@@ -30,7 +39,7 @@ export default function LanguageSwitcher({ current }: { current: Locale }) {
               : "border-white/30 opacity-60 hover:opacity-100 hover:border-white/60",
           ].join(" ")}
         >
-          <img src={lang.flag} alt={lang.label} className="h-full w-full object-cover" />
+          <Image src={lang.flag} alt={lang.label} width={80} height={56} className="h-full w-full object-cover" />
         </button>
       ))}
     </div>

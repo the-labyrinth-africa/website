@@ -2,28 +2,41 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 const locales = ["fr", "en"];
+const localePreferenceCookie = "NEXT_LOCALE_PREFERENCE";
+
+function getBrowserLocale(acceptLanguage: string | null) {
+  const preferredLanguages = (acceptLanguage ?? "")
+    .split(",")
+    .map((entry, index) => {
+      const [range, ...parameters] = entry.trim().toLowerCase().split(";");
+      const qualityParameter = parameters.find((parameter) =>
+        parameter.trim().startsWith("q=")
+      );
+      const quality = qualityParameter
+        ? Number(qualityParameter.trim().slice(2))
+        : 1;
+
+      return { range, quality, index };
+    })
+    .filter(({ range, quality }) => range && range !== "*" && quality > 0 && quality <= 1)
+    .sort((left, right) => right.quality - left.quality || left.index - right.index);
+
+  for (const { range } of preferredLanguages) {
+    const language = range.split("-")[0];
+    if (locales.includes(language)) return language;
+  }
+
+  return "fr";
+}
 
 function getLocale(request: NextRequest) {
-  const cookieLocale = request.cookies.get("NEXT_LOCALE")?.value;
+  const cookieLocale = request.cookies.get(localePreferenceCookie)?.value;
 
   if (cookieLocale && locales.includes(cookieLocale)) {
     return cookieLocale;
   }
 
-  const acceptLanguage = request.headers.get("accept-language");
-
-  if (acceptLanguage) {
-    const preferred = acceptLanguage
-      .split(",")
-      .map((lang) => lang.split(";")[0].trim().toLowerCase())
-      .find((lang) => lang.startsWith("en"));
-
-    if (preferred) {
-      return "en";
-    }
-  }
-
-  return "fr";
+  return getBrowserLocale(request.headers.get("accept-language"));
 }
 
 export function proxy(request: NextRequest) {
@@ -42,16 +55,9 @@ export function proxy(request: NextRequest) {
 
   request.nextUrl.pathname = `/${locale}${pathname}`;
 
-  const response = NextResponse.redirect(request.nextUrl);
-
-  response.cookies.set("NEXT_LOCALE", locale, {
-    path: "/",
-    maxAge: 60 * 60 * 24 * 365,
-  });
-
-  return response;
+  return NextResponse.redirect(request.nextUrl);
 }
 
 export const config = {
-  matcher: "/((?!_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt|.*\\.svg$).*)",
+  matcher: "/((?!api(?:/|$)|_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt|.*\\.(?:svg|png|jpe?g|webp|gif|md)$).*)",
 };

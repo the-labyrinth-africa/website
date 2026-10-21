@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, use } from "react";
+import Image from "next/image";
 import { fr } from "./dictionaries/fr";
 import { en } from "./dictionaries/en";
 import LanguageSwitcher from "./LanguageSwitcher";
@@ -262,7 +263,7 @@ export default function Home({ params }: PageProps<"/[lang]">) {
         "u_mouse"
       );
 
-    let mouse = {
+    const mouse = {
       x: window.innerWidth / 2,
       y: window.innerHeight / 2,
     };
@@ -498,9 +499,12 @@ export default function Home({ params }: PageProps<"/[lang]">) {
           "
         >
 
-          <img
+          <Image
             src="/logo-blanc.svg"
             alt="The Labyrinth"
+            width={128}
+            height={128}
+            priority
             className="
               h-20
               w-20
@@ -536,6 +540,24 @@ export default function Home({ params }: PageProps<"/[lang]">) {
               {dict.tagline}
             </span>
           </p>
+
+          <nav
+            aria-label={locale === "fr" ? "Découvrir The Labyrinth" : "Explore The Labyrinth"}
+            className="mt-4 flex flex-wrap justify-center gap-3 text-[9px] uppercase tracking-[0.14em] sm:gap-5 sm:text-[10px]"
+          >
+            <a
+              href={`/${locale}/services`}
+              className="border border-white/20 bg-black/50 px-3 py-2 text-white/80 transition hover:border-[#EFBF04] hover:text-[#EFBF04]"
+            >
+              {locale === "fr" ? "Catalogue des services" : "Service catalogue"} ↗
+            </a>
+            <a
+              href={`/${locale}/realisations`}
+              className="border border-white/20 bg-black/50 px-3 py-2 text-white/80 transition hover:border-[#EFBF04] hover:text-[#EFBF04]"
+            >
+              {locale === "fr" ? "Tous nos projets" : "All projects"} ↗
+            </a>
+          </nav>
 
         </div>
 
@@ -614,7 +636,7 @@ export default function Home({ params }: PageProps<"/[lang]">) {
             </span>
 
             <span className="mx-2 opacity-20 sm:mx-3">
-              //
+              {"//"}
             </span>
 
             <span className="text-zinc-400">
@@ -667,7 +689,7 @@ export default function Home({ params }: PageProps<"/[lang]">) {
             </span>
 
             <span className="mx-2 opacity-20 sm:mx-3">
-              //
+              {"//"}
             </span>
 
             <span className="text-zinc-400">
@@ -728,7 +750,7 @@ export default function Home({ params }: PageProps<"/[lang]">) {
             </span>
 
             <span className="mx-2 opacity-20 sm:mx-3">
-              //
+              {"//"}
             </span>
 
             <span className="text-zinc-400">
