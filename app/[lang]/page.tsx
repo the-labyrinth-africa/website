@@ -14,12 +14,11 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const dict = dictionaries[locale];
   const copy = locale === "fr"
     ? {
-        studio: "Studio numérique indépendant · Abidjan",
+        studio: "Studio numérique indépendant · logiciels, applications & automatisation · Abidjan",
         navServices: "Services",
         navWork: "Réalisations",
         navContact: "Contact",
-        role: "Développeur d’Apps Web & Mobiles (Android, iOS)",
-        heroTitle: <>Nous dessinons<br />le <span className="text-[#EFBF04]">prochain possible.</span></>,
+        heroTitle: <>Livre des <span className="text-[#EFBF04]">solutions.</span></>,
         heroText: "Nous transformons les défis métier en produits numériques clairs, intelligents et conçus pour durer.",
         exploreServices: "Découvrir nos services",
         exploreWork: "Voir nos réalisations",
@@ -51,12 +50,11 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         whatsappUs: "Nous écrire sur WhatsApp",
       }
     : {
-        studio: "Independent digital studio · Abidjan",
+        studio: "Independent digital studio · software, apps & automation · Abidjan",
         navServices: "Services",
         navWork: "Our work",
         navContact: "Contact",
-        role: "Web & Mobile App Developer (Android, iOS)",
-        heroTitle: <>We design<br />what comes <span className="text-[#EFBF04]">next.</span></>,
+        heroTitle: <>We design<br /><span className="text-[#EFBF04]">solutions.</span></>,
         heroText: "We turn business challenges into clear, intelligent digital products built to last.",
         exploreServices: "Explore our services",
         exploreWork: "View selected work",
@@ -149,7 +147,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               <p className="mt-7 max-w-xl text-base leading-8 text-zinc-300 sm:mt-9 sm:text-lg sm:leading-9">
                 {copy.heroText}
               </p>
-              <p className="mt-5 border-l border-white/50 pl-4 font-mono text-xs uppercase leading-6 tracking-[0.09em] text-white sm:text-sm">{copy.role}</p>
+
               <div className="mt-9 flex flex-col gap-3 sm:mt-11 sm:flex-row sm:items-center">
                 <Link href={`/${locale}/services`} className="inline-flex min-h-12 items-center justify-center gap-5 bg-white px-5 font-mono text-[10px] font-semibold uppercase tracking-[0.13em] text-black transition hover:bg-zinc-200">
                   {copy.exploreServices}<span aria-hidden="true" className="text-base">↗</span>
@@ -172,11 +170,11 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                 <span className="mt-3 max-w-[12rem] px-2 text-center font-mono text-[9px] uppercase leading-4 tracking-[0.12em] text-zinc-300">{copy.visualLabel}</span>
               </div>
 
-              <div className="absolute left-[4%] top-[22%] border border-white/15 bg-[#090909]/90 px-3 py-2 backdrop-blur sm:px-4 sm:py-3">
+              <div className="absolute left-[4%] top-[22%] z-20 border border-white/15 bg-[#090909]/90 px-3 py-2 backdrop-blur sm:px-4 sm:py-3">
                 <span className="block font-mono text-[8px] uppercase tracking-[0.17em] text-zinc-500">01 / {copy.signal}</span>
                 <span className="mt-1 block text-[10px] text-white sm:text-xs">{copy.capabilities[0]}</span>
               </div>
-              <div className="absolute right-[1%] top-[18%] border border-[#EFBF04]/35 bg-[#090909]/95 px-3 py-2 backdrop-blur sm:px-4 sm:py-3">
+              <div className="absolute right-[1%] top-[18%] z-20 border border-[#EFBF04]/35 bg-[#090909]/95 px-3 py-2 backdrop-blur sm:px-4 sm:py-3">
                 <span className="block font-mono text-[8px] uppercase tracking-[0.17em] text-[#EFBF04]">02 / {copy.insight}</span>
                 <span className="mt-1 block text-[10px] text-white sm:text-xs">{copy.capabilities[1]}</span>
               </div>
