@@ -82,7 +82,7 @@ const projects: Project[] = [
       en: "An Android app that streams one live video to Facebook, YouTube and Twitch. It uses RTMP and integrates each platform’s APIs.",
     },
     skills: { fr: ["Android", "RTMP", "Diffusion en direct"], en: ["Android", "RTMP", "Live streaming"] },
-    image: "/portfolio/projects/01.webp",
+    image: "/portfolio/projects/multilives.webp",
     imageAlt: { fr: "Écrans de l’application Multilives", en: "Multilives app screens" },
     links: [{ label: "Voir la démonstration", url: "https://www.youtube.com/watch?v=hiYTwSdGY1c" }],
   },
