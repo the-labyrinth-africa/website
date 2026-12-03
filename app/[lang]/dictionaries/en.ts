@@ -15,6 +15,7 @@ export const en = {
   works: [
     { name: "Sparkline Groupe", url: "https://www.sparklinegroupe.com", type: "Website" },
     { name: "Voix de Femme", url: "https://voixdefemme.org/", type: "Website" },
+    { name: "Ayou Consult", url: "https://ayouconsult.com/", type: "Website" },
     { name: "Nature Saine", url: "https://natursaine.com", type: "Website" },
   ],
   email: "contact@thelabyrinth.africa",
