@@ -7,7 +7,7 @@ export const fr = {
   ],
   teamTitle: "L'ÉQUIPE CORE",
   team: [
-    { name: "Jonathan ZELI", role: "Commercial" },
+    { name: "Adelpha ZEDI", role: "Commercial" },
     { name: "Sylvère KOBA", role: "Ingénieur Réseau" },
     { name: "Modeste KOUASSI", role: "Développeur d’Apps Web & Mobiles (Android, iOS)" },
   ],

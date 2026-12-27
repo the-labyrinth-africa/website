@@ -1,6 +1,18 @@
 import type { Metadata } from "next";
+import { Google_Sans_Flex } from "next/font/google";
 import Script from "next/script";
+import InlineScript from "./_components/InlineScript";
+import SiteFooter from "./_components/SiteFooter";
+import SiteHeader from "./_components/SiteHeader";
+import { themeScript } from "./_components/theme";
+import type { Locale } from "./dictionaries";
 import "../globals.css";
+
+const googleSansFlex = Google_Sans_Flex({
+  subsets: ["latin"],
+  axes: ["wdth"],
+  variable: "--font-google-sans-flex",
+});
 
 const metadataByLocale = {
   fr: {
@@ -41,7 +53,7 @@ export async function generateMetadata({
       type: "website",
       images: [
         {
-          url: "/logo-blanc.svg",
+          url: "/logo-black.svg",
           width: 800,
           height: 600,
           alt: "The Labyrinth",
@@ -68,14 +80,17 @@ export default async function RootLayout({
   children,
   params,
 }: LayoutProps<"/[lang]">) {
-  const { lang } = await params;
+  const { lang: routeLang } = await params;
+  const lang: Locale = routeLang === "en" ? "en" : "fr";
 
   return (
     <html
       lang={lang}
-      className="h-full antialiased"
+      className={`${googleSansFlex.variable} antialiased`}
+      suppressHydrationWarning
     >
       <head>
+        <InlineScript html={themeScript} />
         {/* Google Tag Manager */}
         <Script id="gtm-script" strategy="afterInteractive">
           {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -99,7 +114,7 @@ export default async function RootLayout({
         </Script>
         {/* End Google tag */}
       </head>
-      <body className="min-h-full flex flex-col">
+      <body className="flex min-h-dvh flex-col">
         {/* Google Tag Manager (noscript) */}
         <noscript>
           <iframe
@@ -110,7 +125,9 @@ export default async function RootLayout({
           ></iframe>
         </noscript>
         {/* End Google Tag Manager (noscript) */}
+        <SiteHeader lang={lang} />
         {children}
+        <SiteFooter lang={lang} />
       </body>
     </html>
   );
